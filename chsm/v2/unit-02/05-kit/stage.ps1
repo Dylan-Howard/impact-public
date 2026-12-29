@@ -1,8 +1,8 @@
 param([switch]$Check, [switch]$Teardown)
-$KitName = '03-kit'
-$KitBaseUrl = 'https://dylan-howard.github.io/impact-public/chsm/v2-alpha/unit-12'
-$ExpectedHash = '2e74fa1a579f44ec5c9ddeca6bf3409f9e9d0fe9929be29d50254f8e41ced179'
-$RequiresElevation = $false
+$KitName = '05-kit'
+$KitBaseUrl = 'https://dylan-howard.github.io/impact-public/chsm/v2/unit-02'
+$ExpectedHash = 'd034c6ca448b61d2e64ff7c0b7126ca50d4426cad982121beb8379924aa0d52b'
+$RequiresElevation = $true
 $ErrorActionPreference = 'Stop'
 function Assert-Platform([bool]$Elevated) {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) { throw 'Requires 64-bit Windows PowerShell 5.1.' }
@@ -106,9 +106,8 @@ function Invoke-Kit {
             Expand-KitArchive $archive $work
             $files = [IO.Path]::Combine($work, $KitName, 'files')
             if ($TeardownOnly) {
-                Invoke-KitChild ([IO.Path]::Combine($files,'Reset-ScriptPack.ps1')) @()
+                Invoke-KitChild ([IO.Path]::Combine($files,'Reset-Kit.ps1')) @()
             } else {
-                if (-not $CheckOnly) { Invoke-KitChild ([IO.Path]::Combine($files,'Plant-ScriptPack.ps1')) @() }
                 Invoke-KitChild ([IO.Path]::Combine($files,'Check-Kit.ps1')) @()
             }
         } finally { Pop-Location }

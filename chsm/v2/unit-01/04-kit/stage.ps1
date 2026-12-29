@@ -1,7 +1,7 @@
 param([switch]$Check, [switch]$Teardown)
-$KitName = '01-kit'
-$KitBaseUrl = 'https://dylan-howard.github.io/impact-public/chsm/v2-alpha/unit-11'
-$ExpectedHash = '0b1da43df7b21f2a2117333cbe405d146fa85c3ace63b5553d92d7b80ab6bb0b'
+$KitName = '04-kit'
+$KitBaseUrl = 'https://dylan-howard.github.io/impact-public/chsm/v2/unit-01'
+$ExpectedHash = 'ac802dbdc4971e2583ef448c68e2949089affdb5c71a48164bcbff213822d995'
 $RequiresElevation = $false
 $ErrorActionPreference = 'Stop'
 function Assert-Platform([bool]$Elevated) {
@@ -106,9 +106,8 @@ function Invoke-Kit {
             Expand-KitArchive $archive $work
             $files = [IO.Path]::Combine($work, $KitName, 'files')
             if ($TeardownOnly) {
-                Invoke-KitChild ([IO.Path]::Combine($files,'Reset-PayrollLab.ps1')) @()
+                Invoke-KitChild ([IO.Path]::Combine($files,'Reset-FileSystemsLab.ps1')) @()
             } else {
-                if (-not $CheckOnly) { Invoke-KitChild ([IO.Path]::Combine($files,'Plant-PayrollLab.ps1')) @() }
                 Invoke-KitChild ([IO.Path]::Combine($files,'Check-Kit.ps1')) @()
             }
         } finally { Pop-Location }

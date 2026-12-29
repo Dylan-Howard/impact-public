@@ -1,8 +1,8 @@
-param([switch]$Check, [switch]$Teardown, [string]$Cards = "1,2", [string]$PuaSource)
-$KitName = '05-kit'
-$KitBaseUrl = 'https://dylan-howard.github.io/impact-public/chsm/v2-alpha/unit-09'
-$ExpectedHash = '91c031ddafb6f71fd3f663b58d8c6773837a0d0fb8b4db27609f1e4976f2996d'
-$RequiresElevation = $false
+param([switch]$Check, [switch]$Teardown)
+$KitName = '01-kit'
+$KitBaseUrl = 'https://dylan-howard.github.io/impact-public/chsm/v2/unit-02'
+$ExpectedHash = 'be2671a43c0e454cdf98fc824661ec23d91c4d0261717867917f20d71d968671'
+$RequiresElevation = $true
 $ErrorActionPreference = 'Stop'
 function Assert-Platform([bool]$Elevated) {
     if ($PSVersionTable.PSEdition -ne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess) { throw 'Requires 64-bit Windows PowerShell 5.1.' }
@@ -90,10 +90,9 @@ function Invoke-KitChild([string]$Script, [string[]]$ChildArguments) {
 }
 function Read-KitConfirmation { Read-Host 'Type teardown to continue' }
 function Invoke-Kit {
-    param([bool]$CheckOnly, [bool]$TeardownOnly, [string]$SelectedCards, [string]$SelectedPua)
+    param([bool]$CheckOnly, [bool]$TeardownOnly)
     if ($CheckOnly -and $TeardownOnly) { throw '-Check and -Teardown cannot be combined.' }
     if ($ExpectedHash -notmatch '^[a-fA-F0-9]{64}$') { throw 'This source is not published. Fetch the published bootstrap from the kit URL.' }
-    if ($KitName -eq '06-kit' -and $SelectedCards -notmatch '^[1-5](,[1-5])*$') { throw 'Cards must be comma-separated numbers 1 to 5.' }
     Assert-Platform $RequiresElevation
     if ($TeardownOnly -and (Read-KitConfirmation) -cne 'teardown') { throw 'Not confirmed; nothing removed.' }
     $work = $null
@@ -107,31 +106,15 @@ function Invoke-Kit {
             Expand-KitArchive $archive $work
             $files = [IO.Path]::Combine($work, $KitName, 'files')
             if ($TeardownOnly) {
-                $reset = if ($KitName -eq '05-kit') { 'Reset-Unit9CpuLoad.ps1' } else { 'Reset-Card.ps1' }
-                Invoke-KitChild ([IO.Path]::Combine($files,$reset)) @()
+                Invoke-KitChild ([IO.Path]::Combine($files,'Reset-Kit.ps1')) @()
             } else {
-                if (-not $CheckOnly) {
-                    if ($KitName -eq '05-kit') { Invoke-KitChild ([IO.Path]::Combine($files,'Plant-Unit9CpuLoad.ps1')) @() }
-                    else {
-                        foreach ($card in ($SelectedCards -split ',')) {
-                            $argsForChild = @('-Card',$card)
-                            if ($card -eq '1' -and $SelectedPua) { $argsForChild += @('-PuaSource',$SelectedPua) }
-                            Invoke-KitChild ([IO.Path]::Combine($files,'Plant-Card.ps1')) $argsForChild
-                        }
-                    }
-                }
-                $argsForCheck = @()
-                if ($KitName -eq '06-kit') {
-                    $argsForCheck = @('-Cards',$SelectedCards)
-                    if ($SelectedPua) { $argsForCheck += @('-PuaSource',$SelectedPua) }
-                }
-                Invoke-KitChild ([IO.Path]::Combine($files,'Check-Kit.ps1')) $argsForCheck
+                Invoke-KitChild ([IO.Path]::Combine($files,'Check-Kit.ps1')) @()
             }
         } finally { Pop-Location }
     } finally { if ($work) { Remove-KitWorkspace $work } }
     Write-Output "PASS: $KitName finished."
 }
 if ($MyInvocation.InvocationName -ne '.') {
-    try { if ($args.Count -gt 0) { throw 'Unknown arguments.' }; Invoke-Kit ([bool]$Check) ([bool]$Teardown) $Cards $PuaSource; exit 0 }
+    try { if ($args.Count -gt 0) { throw 'Unknown arguments.' }; Invoke-Kit ([bool]$Check) ([bool]$Teardown); exit 0 }
     catch { Write-Output "FAIL: $($_.Exception.Message)"; exit 1 }
 }
