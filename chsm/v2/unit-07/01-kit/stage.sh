@@ -21,7 +21,7 @@ UNITS=(ssh.service ssh.socket)
 # Blocked for the unit: a Node that sleeps at the login screen runs no 2:00 AM job.
 SLEEPS=(sleep.target suspend.target hibernate.target hybrid-sleep.target)
 # The build writes the SHA-256 of the published 01-kit.tar.gz here.
-KIT_SHA256="8776486af3c744898b8004d76a4ea1a1a109cf92e2f7bc62be6008c9a80eafa1"
+KIT_SHA256="71808b7cc746e00bca9345964f80677bff3722865394a3963c47975a91c09acf"
 FILES=("README.txt" "print/vendor-contract.pdf" "print/proofs.pdf" "yearbook/spreads.pdf" "yearbook/print-notes.txt")
 
 fail=0
